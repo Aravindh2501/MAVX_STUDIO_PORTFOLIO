@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { Moon, Sun, Menu, X, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
@@ -16,27 +16,66 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
+// ── Isolated because it calls useSearchParams ──
+function EditModeUpload() {
+  const searchParams = useSearchParams();
+  const isEditMode = searchParams.get("edit") === "true";
+
+  if (!isEditMode) return null;
+
+  return (
+    <>
+      {/* Desktop */}
+      <Link href="/upload" className="hidden md:flex">
+        <Button
+          variant="gold"
+          size="sm"
+          className="items-center gap-1.5 text-xs tracking-wider uppercase font-semibold h-8 px-4"
+        >
+          <Upload className="w-3.5 h-3.5" />
+          Upload
+        </Button>
+      </Link>
+
+      {/* Mobile — rendered inside MobileMenu, not here */}
+    </>
+  );
+}
+
+function MobileEditLink() {
+  const searchParams = useSearchParams();
+  const isEditMode = searchParams.get("edit") === "true";
+
+  if (!isEditMode) return null;
+
+  return (
+    <div className="px-4 pt-3">
+      <Link href="/upload">
+        <Button
+          variant="gold"
+          size="sm"
+          className="w-full flex items-center gap-2 text-xs tracking-wider uppercase font-semibold"
+        >
+          <Upload className="w-3.5 h-3.5" />
+          Upload
+        </Button>
+      </Link>
+    </div>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-
   const { theme, setTheme } = useTheme();
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  const isEditMode = searchParams.get("edit") === "true";
-
   useEffect(() => {
     setMounted(true);
-
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
-
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -52,11 +91,7 @@ export function Navbar() {
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link
-            href="/"
-            className="group flex items-center gap-3"
-          >
-            {/* Logo Image */}
+          <Link href="/" className="group flex items-center gap-3">
             <div className="relative w-10 h-10">
               <Image
                 src="/fav.png"
@@ -66,13 +101,10 @@ export function Navbar() {
                 className="object-contain"
               />
             </div>
-
-            {/* Logo Text */}
             <div className="flex flex-col leading-none">
               <span className="text-lg sm:text-xl font-black tracking-[0.25em] uppercase text-[#dda90d] transition-colors duration-300 group-hover:text-[#BA7517]">
                 MAVX
               </span>
-
               <span className="mt-1 text-[9px] sm:text-[10px] font-medium tracking-[0.4em] uppercase text-muted-foreground transition-colors duration-300 group-hover:text-foreground">
                 STUDIO
               </span>
@@ -87,9 +119,7 @@ export function Navbar() {
                 href={link.href}
                 className={cn(
                   "text-xs font-medium tracking-[0.14em] uppercase transition-colors duration-300 hover:text-[#BA7517]",
-                  pathname === link.href
-                    ? "text-[#BA7517]"
-                    : "text-muted-foreground"
+                  pathname === link.href ? "text-[#BA7517]" : "text-muted-foreground"
                 )}
               >
                 {link.label}
@@ -99,34 +129,18 @@ export function Navbar() {
 
           {/* Right Side */}
           <div className="flex items-center gap-2">
-            {/* Upload Button */}
-            {isEditMode && (
-              <Link href="/upload">
-                <Button
-                  variant="gold"
-                  size="sm"
-                  className="hidden md:flex items-center gap-1.5 text-xs tracking-wider uppercase font-semibold h-8 px-4"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  Upload
-                </Button>
-              </Link>
-            )}
+            <Suspense fallback={null}>
+              <EditModeUpload />
+            </Suspense>
 
             {/* Theme Toggle */}
             {mounted && (
               <button
-                onClick={() =>
-                  setTheme(theme === "dark" ? "light" : "dark")
-                }
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                 className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 aria-label="Toggle theme"
               >
-                {theme === "dark" ? (
-                  <Sun className="w-4 h-4" />
-                ) : (
-                  <Moon className="w-4 h-4" />
-                )}
+                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
             )}
 
@@ -136,11 +150,7 @@ export function Navbar() {
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle menu"
             >
-              {mobileOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -165,23 +175,9 @@ export function Navbar() {
                 </Link>
               ))}
 
-              {isEditMode && (
-                <div className="px-4 pt-3">
-                  <Link
-                    href="/upload"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <Button
-                      variant="gold"
-                      size="sm"
-                      className="w-full flex items-center gap-2 text-xs tracking-wider uppercase font-semibold"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      Upload
-                    </Button>
-                  </Link>
-                </div>
-              )}
+              <Suspense fallback={null}>
+                <MobileEditLink />
+              </Suspense>
             </div>
           </div>
         )}

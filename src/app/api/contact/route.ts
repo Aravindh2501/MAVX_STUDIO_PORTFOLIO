@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     // 2. Send email via Resend
     await resend.emails.send({
       from: "onboarding@resend.dev",
-      to: "madvows.photography@gmail.com",
+      to: "kavinjrwin03@gmail.com",
       subject: `New enquiry from ${name}`,
       replyTo: email,
       html: `
