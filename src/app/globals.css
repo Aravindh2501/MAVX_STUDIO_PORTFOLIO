@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius: 0.5rem;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 20 14.3% 4.1%;
+  --card: 0 0% 98%;
+  --card-foreground: 20 14.3% 4.1%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14.3% 4.1%;
+  --primary: 35 80% 40%;
+  --primary-foreground: 60 9.1% 97.8%;
+  --secondary: 60 4.8% 95.9%;
+  --secondary-foreground: 24 9.8% 10%;
+  --muted: 60 4.8% 95.9%;
+  --muted-foreground: 25 5.3% 44.7%;
+  --accent: 35 80% 40%;
+  --accent-foreground: 60 9.1% 97.8%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 20 5.9% 90%;
+  --input: 20 5.9% 90%;
+  --ring: 35 80% 40%;
+}
+
+.dark {
+  --background: 0 0% 5%;
+  --foreground: 60 9.1% 97.8%;
+  --card: 0 0% 8%;
+  --card-foreground: 60 9.1% 97.8%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 60 9.1% 97.8%;
+  --primary: 35 80% 40%;
+  --primary-foreground: 60 9.1% 97.8%;
+  --secondary: 12 6.5% 15.1%;
+  --secondary-foreground: 60 9.1% 97.8%;
+  --muted: 12 6.5% 15.1%;
+  --muted-foreground: 24 5.4% 63.9%;
+  --accent: 35 80% 40%;
+  --accent-foreground: 60 9.1% 97.8%;
+  --destructive: 0 72.2% 50.6%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 12 6.5% 18%;
+  --input: 12 6.5% 15.1%;
+  --ring: 35 80% 40%;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html { scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: hsl(var(--background)); }
+::-webkit-scrollbar-thumb { background: #ba7517; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #d99030; }
+
+.font-cinematic {
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.section-add-btn { opacity: 0; transition: opacity 0.2s ease; }
+.group:hover .section-add-btn { opacity: 1; }
+@media (max-width: 768px) { .section-add-btn { opacity: 1; } }
+
+/* ═══════════════════════════════════════════════════════════
+   VIDEO PLAYER
+   ═══════════════════════════════════════════════════════════
+
+   Two modes:
+
+   .vp-fill   → player fills 100% of the parent box.
+                Parent MUST have an explicit size (width + height).
+                Used in the lightbox where the container has aspect-* classes.
+
+   .vp-fluid  → standalone embed that self-sizes to 16:9.
+                No parent height needed — the wrapper creates its own height
+                via padding-top: 56.25% trick.
+
+   In both modes, every inner layer is 100% × 100% so video-js
+   fills the space reliably.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Shared base ─────────────────────────────────────────── */
+
+.video-player-wrapper {
+  position: relative;
+  background: #000;
+  display: block;
+}
+
+.vp-inner,
+.vp-container,
+.vp-container .video-js {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ─── fill mode: wrapper is 100% of parent ────────────────── */
+
+.vp-fill {
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── fluid mode: wrapper creates 16:9 height itself ─────── */
+
+.vp-fluid {
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 */
+}
+
+/* Override video-js's own fluid padding — we handle it above */
+.video-player-wrapper .video-js.vjs-fluid,
+.video-player-wrapper .video-js.vjs-fill {
+  padding-top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ─── Brand accent ────────────────────────────────────────── */
+
+.video-js .vjs-play-progress     { background-color: #ba7517 !important; }
+.video-js .vjs-load-progress     { background: rgba(186,117,23,0.25) !important; }
+.video-js .vjs-volume-level      { background-color: #ba7517 !important; }
+.video-js .vjs-slider:focus      { box-shadow: 0 0 0 2px rgba(186,117,23,0.5) !important; }
+.video-js .vjs-load-progress div { background: rgba(255,255,255,0.12) !important; }
+
+/* ─── Big play button ─────────────────────────────────────── */
+
+.video-js .vjs-big-play-button {
+  position: absolute !important;
+  margin: 0 !important;
+
+  /*
+   * True visual center of the video frame (excluding the control bar).
+   * Control bar height = 3.2em ≈ 46px.
+   * Visual center of video area = (total_height - 46px) / 2
+   *                             = total_height/2 - 23px
+   * So: top: calc(50% - 23px) with transform: translateY(-50%)
+   * gives:  (50% - 23px) - half_button_height
+   * which equals the exact center of the video frame.
+   */
+  top: calc(50% - 23px) !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+
+  width: 52px !important;
+  height: 52px !important;
+  line-height: 52px !important;
+  border-radius: 50% !important;
+
+  background-color: rgba(186,117,23,0.85) !important;
+  border: 2px solid rgba(255,255,255,0.55) !important;
+  backdrop-filter: blur(4px) !important;
+  transition: background-color 0.2s ease, transform 0.2s ease !important;
+}
+
+.video-js:hover .vjs-big-play-button,
+.video-js .vjs-big-play-button:focus {
+  background-color: rgba(186,117,23,1) !important;
+  transform: translate(-50%, -50%) scale(1.08) !important;
+}
+
+/* Smaller on narrow players */
+.video-js.vjs-layout-tiny .vjs-big-play-button,
+.video-js.vjs-layout-x-small .vjs-big-play-button,
+.video-js.vjs-layout-small .vjs-big-play-button {
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+}
+
+/* Play icon — dead center inside button */
+.video-js .vjs-big-play-button .vjs-icon-placeholder::before {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+
+.video-js.vjs-layout-tiny .vjs-big-play-button .vjs-icon-placeholder::before,
+.video-js.vjs-layout-x-small .vjs-big-play-button .vjs-icon-placeholder::before,
+.video-js.vjs-layout-small .vjs-big-play-button .vjs-icon-placeholder::before {
+  font-size: 16px !important;
+}
+
+/* ─── Control bar ─────────────────────────────────────────── */
+
+.video-js .vjs-control-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  height: 3.2em !important;
+  padding: 0 4px !important;
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,0.85) 0%,
+    rgba(0,0,0,0.4) 70%,
+    transparent 100%
+  ) !important;
+  transition: opacity 0.25s ease !important;
+}
+
+/* ─── Progress control ────────────────────────────────────── */
+
+.video-js .vjs-progress-control {
+  flex: 1 1 auto !important;
+  min-width: 40px !important;
+  align-self: center !important;
+}
+
+.video-js.vjs-layout-tiny .vjs-progress-control,
+.video-js.vjs-layout-x-small .vjs-progress-control,
+.video-js.vjs-layout-small .vjs-progress-control {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 40px !important;
+  width: auto !important;
+}
+
+.video-js.vjs-layout-tiny .vjs-progress-control .vjs-progress-holder,
+.video-js.vjs-layout-x-small .vjs-progress-control .vjs-progress-holder,
+.video-js.vjs-layout-small .vjs-progress-control .vjs-progress-holder {
+  margin: 0 4px !important;
+  flex: 1 !important;
+}
+
+/* ─── Time displays ───────────────────────────────────────── */
+
+.video-js .vjs-current-time,
+.video-js .vjs-duration,
+.video-js .vjs-time-divider {
+  display: flex !important;
+  padding: 0 3px !important;
+  min-width: 0 !important;
+  font-size: 1.1em !important;
+}
+
+.video-js.vjs-layout-tiny .vjs-current-time,
+.video-js.vjs-layout-x-small .vjs-current-time,
+.video-js.vjs-layout-tiny .vjs-duration,
+.video-js.vjs-layout-x-small .vjs-duration {
+  padding: 0 2px !important;
+  font-size: 1em !important;
+}
+
+/* ─── Hide non-essentials on tiny widths ──────────────────── */
+
+.video-js.vjs-layout-tiny .vjs-playback-rate,
+.video-js.vjs-layout-x-small .vjs-playback-rate,
+.video-js.vjs-layout-tiny .vjs-picture-in-picture-control,
+.video-js.vjs-layout-x-small .vjs-picture-in-picture-control {
+  display: none !important;
+}
+
+/* ─── Volume panel ────────────────────────────────────────── */
+
+.video-js.vjs-layout-tiny .vjs-volume-panel,
+.video-js.vjs-layout-x-small .vjs-volume-panel,
+.video-js.vjs-layout-small .vjs-volume-panel {
+  width: 3em !important;
+}
+
+/* ─── Seek bar ────────────────────────────────────────────── */
+
+.video-js .vjs-progress-holder {
+  height: 4px !important;
+  border-radius: 2px !important;
+  background: rgba(255,255,255,0.25) !important;
+  transition: height 0.15s ease !important;
+}
+
+.video-js .vjs-progress-control:hover .vjs-progress-holder,
+.video-js .vjs-progress-holder:focus-within {
+  height: 6px !important;
+}
+
+.video-js .vjs-play-progress::before {
+  font-size: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  line-height: 1 !important;
+}
+
+/* ─── Focus styles ────────────────────────────────────────── */
+
+.video-js *:focus { outline: none !important; }
+.video-js .vjs-control:focus-visible {
+  outline: 2px solid rgba(186,117,23,0.7) !important;
+  outline-offset: 2px !important;
+  border-radius: 4px !important;
+}
