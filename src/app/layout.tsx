@@ -5,6 +5,8 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toaster";
 import "./globals.css";
+import { Suspense } from "react";
+
 
 export const metadata: Metadata = {
   title: "MAVX Studio Visuals",
@@ -22,7 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={GeistSans.variable}>
       <body className="min-h-screen bg-background font-sans antialiased" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false}>
-          <Navbar />
+         <Suspense fallback={null}>
+  <Navbar />
+</Suspense>
           <main>{children}</main>
           <Footer />
           <Toaster />
