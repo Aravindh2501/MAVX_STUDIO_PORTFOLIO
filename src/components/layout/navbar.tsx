@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useState, useEffect, Suspense } from "react";
+import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
 import { Moon, Sun, Menu, X, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
@@ -16,54 +16,6 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
-// ── Isolated because it calls useSearchParams ──
-function EditModeUpload() {
-  const searchParams = useSearchParams();
-  const isEditMode = searchParams.get("edit") === "true";
-
-  if (!isEditMode) return null;
-
-  return (
-    <>
-      {/* Desktop */}
-      <Link href="/upload" className="hidden md:flex">
-        <Button
-          variant="gold"
-          size="sm"
-          className="items-center gap-1.5 text-xs tracking-wider uppercase font-semibold h-8 px-4"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          Upload
-        </Button>
-      </Link>
-
-      {/* Mobile — rendered inside MobileMenu, not here */}
-    </>
-  );
-}
-
-function MobileEditLink() {
-  const searchParams = useSearchParams();
-  const isEditMode = searchParams.get("edit") === "true";
-
-  if (!isEditMode) return null;
-
-  return (
-    <div className="px-4 pt-3">
-      <Link href="/upload">
-        <Button
-          variant="gold"
-          size="sm"
-          className="w-full flex items-center gap-2 text-xs tracking-wider uppercase font-semibold"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          Upload
-        </Button>
-      </Link>
-    </div>
-  );
-}
-
 export function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -71,9 +23,14 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+
+    const params = new URLSearchParams(window.location.search);
+    setIsEditMode(params.get("edit") === "true");
+
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -129,9 +86,18 @@ export function Navbar() {
 
           {/* Right Side */}
           <div className="flex items-center gap-2">
-            <Suspense fallback={null}>
-              <EditModeUpload />
-            </Suspense>
+            {isEditMode && (
+              <Link href="/upload">
+                <Button
+                  variant="gold"
+                  size="sm"
+                  className="hidden md:flex items-center gap-1.5 text-xs tracking-wider uppercase font-semibold h-8 px-4"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload
+                </Button>
+              </Link>
+            )}
 
             {/* Theme Toggle */}
             {mounted && (
@@ -175,9 +141,20 @@ export function Navbar() {
                 </Link>
               ))}
 
-              <Suspense fallback={null}>
-                <MobileEditLink />
-              </Suspense>
+              {isEditMode && (
+                <div className="px-4 pt-3">
+                  <Link href="/upload" onClick={() => setMobileOpen(false)}>
+                    <Button
+                      variant="gold"
+                      size="sm"
+                      className="w-full flex items-center gap-2 text-xs tracking-wider uppercase font-semibold"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Upload
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
