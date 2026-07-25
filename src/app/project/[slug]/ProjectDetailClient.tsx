@@ -1,3 +1,4 @@
+// app/project/[slug]/ProjectDetailClient.tsx
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -28,8 +29,6 @@ type PendingAction =
   | { type: "delete_media"; mediaId: number; publicId: string; resourceType: "image" | "video" }
   | { type: "delete_project" };
 
-/* ─── Cloudinary video → thumbnail ─── */
-
 export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   const { toast } = useToast();
   const router = useRouter();
@@ -48,12 +47,12 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
   const [editOpen, setEditOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadType, setUploadType] = useState<MediaType>("photo");
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxMedia, setLightboxMedia] = useState<ProjectMedia[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
-  // ─── unified video lightbox state ───
   const [videoLightbox, setVideoLightbox] = useState<{ list: ProjectMedia[]; index: number } | null>(null);
   const activeVideo = videoLightbox ? videoLightbox.list[videoLightbox.index] : null;
 
@@ -79,7 +78,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
 
   useEffect(() => { fetchProject(); }, [fetchProject]);
 
-  /* ─── password gate ─── */
   const requirePassword = (action: PendingAction) => {
     const existing = getSessionPassword();
     if (existing) {
@@ -108,7 +106,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
     }
   };
 
-  /* ─── edit ─── */
   const handleEditSave = (data: Partial<Project> & { thumbnailFile?: File }) => {
     setEditOpen(false);
     const pw = getSessionPassword();
@@ -152,7 +149,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
     }
   };
 
-  /* ─── upload media ─── */
   const doUpload = async (file: File, title?: string, duration?: string) => {
     const pw = getSessionPassword();
     if (!pw) return;
@@ -172,7 +168,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
     }
   };
 
-  /* ─── delete media ─── */
   const doDeleteMedia = async (mediaId: number, publicId: string, resourceType: "image" | "video", pw: string) => {
     const res = await fetch(`/api/projects/${slug}/media`, {
       method: "DELETE",
@@ -187,7 +182,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
     }
   };
 
-  /* ─── delete project ─── */
   const doDeleteProject = async (pw: string) => {
     const res = await fetch(`/api/projects/${slug}`, {
       method: "DELETE",
@@ -207,10 +201,17 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
     setLightboxMedia(list); setLightboxIndex(idx); setLightboxOpen(true);
   };
 
+  useEffect(() => {
+    if (!addMenuOpen) return;
+    const close = () => setAddMenuOpen(false);
+    window.addEventListener("click", close);
+    return () => window.removeEventListener("click", close);
+  }, [addMenuOpen]);
+
   if (loading) {
     return (
       <div className="min-h-screen pt-16 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#BA7517]/30 border-t-[#BA7517] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-primary/25 border-t-primary rounded-full animate-spin" />
       </div>
     );
   }
@@ -223,9 +224,15 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
 
   const isDestructive = pendingAction?.type === "delete_project" || pendingAction?.type === "delete_media";
 
+  const addOptions: { type: MediaType; label: string; icon: React.ReactNode }[] = [
+    { type: "photo", label: "Photo", icon: <Images className="w-3.5 h-3.5" /> },
+    { type: "film", label: "Film", icon: <Film className="w-3.5 h-3.5" /> },
+    { type: "reel", label: "Reel", icon: <Video className="w-3.5 h-3.5" /> },
+    { type: "bts", label: "BTS", icon: <Camera className="w-3.5 h-3.5" /> },
+  ];
+
   return (
     <div className="min-h-screen">
-      {/* ── HERO ── */}
       <section className="relative min-h-[70vh] sm:min-h-screen flex items-end overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image
@@ -239,38 +246,63 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           <div className="absolute inset-0 bg-gradient-to-r from-background/60 to-transparent" />
         </div>
 
-        {/* Top bar */}
-        <div className="absolute top-20 left-0 right-0 z-10 px-4 sm:px-8 flex items-center justify-between">
+        <div className="absolute top-24 sm:top-28 left-0 right-0 z-10 px-4 sm:px-8 flex items-center justify-between">
           <Link
             href="/works"
-            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors uppercase tracking-wider"
+            className="flex items-center gap-2 h-9 pl-3 pr-4 rounded-full glass text-xs text-muted-foreground hover:text-foreground transition-colors duration-300 uppercase tracking-wider"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Works
           </Link>
 
           {isEditMode && (
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
+              <div className="relative">
+                <button
+                  onClick={(e) => { e.stopPropagation(); setAddMenuOpen((v) => !v); }}
+                  className="flex items-center gap-1.5 h-9 px-4 rounded-full glass text-xs font-semibold text-foreground hover:text-primary hover:bg-gradient-brand-soft transition-colors duration-300"
+                >
+                  <Lock className="w-3 h-3" /><Plus className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Add Media</span>
+                </button>
+                {addMenuOpen && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute right-0 top-11 w-40 glass rounded-2xl p-1.5 shadow-xl shadow-black/10 flex flex-col gap-0.5"
+                  >
+                    {addOptions.map((opt) => (
+                      <button
+                        key={opt.type}
+                        onClick={() => {
+                          setAddMenuOpen(false);
+                          requirePassword({ type: "open_upload", mediaType: opt.type });
+                        }}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04] transition-colors duration-300"
+                      >
+                        {opt.icon} {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
                 onClick={() => requirePassword({ type: "open_edit" })}
-                className="h-8 px-3 text-xs gap-1.5 border-border hover:border-[#BA7517] hover:text-[#BA7517] bg-background/80 backdrop-blur-sm"
+                className="flex items-center gap-1.5 h-9 px-4 rounded-full glass text-xs font-semibold text-foreground hover:text-primary hover:bg-gradient-brand-soft transition-colors duration-300"
               >
-                <Lock className="w-3 h-3" /><Pencil className="w-3 h-3" /> Edit Project
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
+                <Lock className="w-3 h-3" /><Pencil className="w-3 h-3" />
+                <span className="hidden sm:inline">Edit Project</span>
+              </button>
+
+              <button
                 onClick={() => requirePassword({ type: "delete_project" })}
-                className="h-8 w-8 px-0 border-border hover:border-destructive hover:text-destructive bg-background/80 backdrop-blur-sm"
+                className="w-9 h-9 flex items-center justify-center rounded-full glass text-muted-foreground hover:text-destructive transition-colors duration-300"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-              </Button>
+              </button>
             </div>
           )}
         </div>
 
-        {/* Hero content */}
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-16 sm:pb-24">
           <div className="max-w-2xl">
             <p className="text-xs text-muted-foreground mb-4 flex items-center gap-2 flex-wrap">
@@ -298,35 +330,25 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                   <Play className="w-3.5 h-3.5 fill-white" /> Watch Film
                 </Button>
               )}
-              {/* <Button
-                variant="outline"
-                size="sm"
-                className="text-xs uppercase tracking-wider font-semibold h-10 px-5 border-white/30 text-white hover:bg-white/10"
-              >
-                View Project
-              </Button> */}
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── CONTENT ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 space-y-16">
 
-        {/* Project Story */}
         <section>
           <h2 className="text-xs font-semibold tracking-[0.15em] uppercase text-foreground mb-6">Project Story</h2>
           <div className="grid md:grid-cols-2 gap-8">
             <p className="text-muted-foreground text-sm leading-relaxed">{project.story}</p>
             {photos[0] && (
-              <div className="relative aspect-[4/3] overflow-hidden rounded-sm">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image src={photos[0].url} alt="Story" fill className="object-cover" />
               </div>
             )}
           </div>
         </section>
 
-        {/* Photo Gallery */}
         <section>
           <SectionHeader
             title="Photo Gallery"
@@ -365,7 +387,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           ) : null}
         </section>
 
-        {/* Cinematic Films */}
         <section>
           <SectionHeader
             title="Cinematic Films"
@@ -390,7 +411,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           ) : null}
         </section>
 
-        {/* Reels */}
         <section>
           <SectionHeader
             title="Reels / Portrait Videos"
@@ -403,10 +423,9 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
               {reels.map((reel, i) => (
                 <div
                   key={reel.id}
-                  className="group relative shrink-0 w-36 sm:w-44 aspect-[9/16] overflow-hidden bg-muted rounded-sm cursor-pointer snap-start"
+                  className="group relative shrink-0 w-36 sm:w-44 aspect-[9/16] overflow-hidden bg-muted rounded-2xl cursor-pointer snap-start"
                   onClick={() => openVideoLightbox(reels, i)}
                 >
-                  {/* Thumbnail */}
                   <Image
                     src={getVideoThumbnail(reel.url)}
                     alt={reel.title || "Reel"}
@@ -440,7 +459,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           ) : null}
         </section>
 
-        {/* Behind the Scenes */}
         <section>
           <SectionHeader
             title="Behind the Scenes"
@@ -478,7 +496,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           ) : null}
         </section>
 
-        {/* Prev / Next */}
         {(prevProject || nextProject) && (
           <section className="border-t border-border pt-8">
             <div className="grid grid-cols-2 gap-4">
@@ -490,7 +507,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                   <span className="text-[10px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                     <ArrowLeft className="w-3 h-3" /> Previous Project
                   </span>
-                  <div className="relative aspect-video overflow-hidden rounded-sm bg-muted">
+                  <div className="relative aspect-video overflow-hidden rounded-2xl bg-muted">
                     <Image src={prevProject.thumbnail_url || ""} alt={prevProject.title} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
                   </div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-foreground">{prevProject.title}</p>
@@ -505,7 +522,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                   <span className="text-[10px] text-muted-foreground uppercase tracking-wider flex items-center justify-end gap-1">
                     Next Project <ArrowRight className="w-3 h-3" />
                   </span>
-                  <div className="relative aspect-video overflow-hidden rounded-sm bg-muted">
+                  <div className="relative aspect-video overflow-hidden rounded-2xl bg-muted">
                     <Image src={nextProject.thumbnail_url || ""} alt={nextProject.title} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
                   </div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-foreground">{nextProject.title}</p>
@@ -517,7 +534,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
         )}
       </div>
 
-      {/* ── MODALS ── */}
       <PasswordModal
         open={passwordOpen}
         onClose={() => { setPasswordOpen(false); setPendingAction(null); }}
@@ -556,7 +572,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
           onClick={() => setVideoLightbox(null)}
         >
-          {/* Close */}
           <button
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 transition-colors z-10"
             onClick={() => setVideoLightbox(null)}
@@ -564,7 +579,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
             <X className="w-4 h-4" />
           </button>
 
-          {/* Prev */}
           {videoLightbox.list.length > 1 && (
             <button
               className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 transition-colors z-10"
@@ -579,31 +593,23 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
             </button>
           )}
 
-          {/* ── Video container
-        portrait (reel):   fixed height, auto width to preserve 9:16
-        landscape (film):  full width, aspect-video height              */}
           <div
             className={cn(
               "relative flex flex-col items-center",
-              activeVideo.type === "reel"
-                ? "h-[85vh]"          // ← height-driven; width flows from aspect ratio
-                : "w-full max-w-4xl"  // ← width-driven; height flows from aspect-video
+              activeVideo.type === "reel" ? "h-[85vh]" : "w-full max-w-4xl"
             )}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Aspect wrapper keeps the player the right shape */}
             <div
               className={cn(
                 "relative overflow-hidden rounded-lg",
-                activeVideo.type === "reel"
-                  ? "h-full aspect-[9/16]"   // portrait: height is the constraint
-                  : "w-full aspect-video"    // landscape: width is the constraint
+                activeVideo.type === "reel" ? "h-full aspect-[9/16]" : "w-full aspect-video"
               )}
             >
               <VideoPlayer
                 src={activeVideo.url}
                 className="w-full h-full rounded-lg overflow-hidden"
-                fill={activeVideo.type === "reel"}  // ← KEY: disable fluid padding on portrait
+                fill={activeVideo.type === "reel"}
               />
             </div>
 
@@ -614,7 +620,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
             )}
           </div>
 
-          {/* Next */}
           {videoLightbox.list.length > 1 && (
             <button
               className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 transition-colors z-10"
@@ -629,7 +634,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
             </button>
           )}
 
-          {/* Dots */}
           {videoLightbox.list.length > 1 && (
             <div className="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-2">
               {videoLightbox.list.map((_, i) => (
@@ -641,7 +645,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                   }}
                   className={cn(
                     "w-1.5 h-1.5 rounded-full transition-colors",
-                    i === videoLightbox.index ? "bg-[#BA7517]" : "bg-white/30"
+                    i === videoLightbox.index ? "bg-gradient-brand" : "bg-white/30"
                   )}
                 />
               ))}
@@ -649,7 +653,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           )}
         </div>
       )}
-      {/* ── IMAGE LIGHTBOX ── */}
+
       {lightboxOpen && lightboxMedia.length > 0 && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
@@ -691,7 +695,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                 onClick={(e) => { e.stopPropagation(); setLightboxIndex(i); }}
                 className={cn(
                   "w-1.5 h-1.5 rounded-full transition-colors",
-                  i === lightboxIndex ? "bg-[#BA7517]" : "bg-white/30"
+                  i === lightboxIndex ? "bg-gradient-brand" : "bg-white/30"
                 )}
               />
             ))}
@@ -699,11 +703,10 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
         </div>
       )}
 
-      {/* Exit edit mode button */}
       {isEditMode && (
         <button
           onClick={() => router.push(`/project/${slug}`)}
-          className="fixed bottom-4 right-4 z-50 bg-background border border-border text-xs px-3 py-2 rounded-full shadow-lg hover:border-[#BA7517] hover:text-[#BA7517] transition-colors"
+          className="fixed bottom-4 right-4 z-50 bg-background border border-border text-xs px-3 py-2 rounded-full shadow-lg hover:border-transparent hover:text-primary hover:bg-gradient-brand-soft transition-colors"
         >
           ✕ Exit Edit Mode
         </button>
@@ -712,7 +715,6 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
   );
 }
 
-/* ── Sub-components ── */
 function SectionHeader({ title, count, icon, onAdd }: {
   title: string; count?: number; icon?: React.ReactNode; onAdd?: () => void;
 }) {
@@ -730,7 +732,7 @@ function SectionHeader({ title, count, icon, onAdd }: {
       {onAdd && (
         <button
           onClick={onAdd}
-          className="w-7 h-7 rounded-full bg-[#BA7517] flex items-center justify-center hover:bg-[#D99030] transition-colors shadow-md"
+          className="w-7 h-7 rounded-full btn-gradient flex items-center justify-center transition-colors shadow-md"
           title={`Add to ${title}`}
         >
           <Plus className="w-4 h-4 text-white" />
@@ -743,11 +745,11 @@ function SectionHeader({ title, count, icon, onAdd }: {
 function EmptySection({ label, onAdd }: { label: string; onAdd: () => void }) {
   return (
     <div
-      className="mt-4 border-2 border-dashed border-border rounded-lg p-10 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-[#BA7517]/50 transition-colors group"
+      className="mt-4 border-2 border-dashed border-border rounded-lg p-10 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-transparent hover:bg-gradient-brand-soft transition-colors group"
       onClick={onAdd}
     >
-      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center group-hover:bg-[#BA7517]/10 transition-colors">
-        <Plus className="w-5 h-5 text-muted-foreground group-hover:text-[#BA7517] transition-colors" />
+      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center group-hover:bg-gradient-brand-soft transition-colors">
+        <Plus className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
       </div>
       <p className="text-xs text-muted-foreground">No {label} yet — click to add</p>
     </div>
@@ -758,9 +760,8 @@ function VideoCard({ media, isEditMode, onPlay, onDelete }: {
   media: ProjectMedia; isEditMode: boolean; onPlay: () => void; onDelete: () => void;
 }) {
   return (
-    <div className="group relative bg-muted rounded-sm overflow-hidden">
+    <div className="group relative bg-muted rounded-2xl overflow-hidden">
       <div className="relative aspect-video cursor-pointer" onClick={onPlay}>
-        {/* Cloudinary auto thumbnail */}
         <Image
           src={getVideoThumbnail(media.url)}
           alt={media.title || "Video"}
@@ -769,7 +770,7 @@ function VideoCard({ media, isEditMode, onPlay, onDelete }: {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-12 h-12 rounded-full bg-black/50 backdrop-blur-sm border border-white/20 flex items-center justify-center group-hover:scale-110 group-hover:border-[#BA7517]/50 transition-all">
+          <div className="w-12 h-12 rounded-full bg-black/50 backdrop-blur-sm border border-white/20 flex items-center justify-center group-hover:scale-110 group-hover:border-primary/50 transition-all">
             <Play className="w-5 h-5 text-white fill-white ml-0.5" />
           </div>
         </div>

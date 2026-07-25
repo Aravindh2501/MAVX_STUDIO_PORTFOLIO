@@ -4,14 +4,12 @@ let client: ReturnType<typeof createClient> | null = null;
 
 export function getDb() {
   if (!client) {
-    // Use local SQLite in dev, Turso in production
     if (process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN) {
       client = createClient({
         url: process.env.TURSO_DATABASE_URL,
         authToken: process.env.TURSO_AUTH_TOKEN,
       });
     } else {
-      // Local SQLite fallback for dev
       client = createClient({
         url: "file:./mavx.db",
       });

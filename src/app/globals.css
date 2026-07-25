@@ -20,52 +20,69 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --radius: 0.5rem;
+  --radius: 1.125rem;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), ui-serif, Georgia, serif;
 }
 
 :root {
   --background: 0 0% 100%;
-  --foreground: 20 14.3% 4.1%;
-  --card: 0 0% 98%;
-  --card-foreground: 20 14.3% 4.1%;
+  --foreground: 222 47% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 9%;
   --popover: 0 0% 100%;
-  --popover-foreground: 20 14.3% 4.1%;
-  --primary: 35 80% 40%;
-  --primary-foreground: 60 9.1% 97.8%;
-  --secondary: 60 4.8% 95.9%;
-  --secondary-foreground: 24 9.8% 10%;
-  --muted: 60 4.8% 95.9%;
-  --muted-foreground: 25 5.3% 44.7%;
-  --accent: 35 80% 40%;
-  --accent-foreground: 60 9.1% 97.8%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 60 9.1% 97.8%;
-  --border: 20 5.9% 90%;
-  --input: 20 5.9% 90%;
-  --ring: 35 80% 40%;
+  --popover-foreground: 222 47% 9%;
+  --primary: 160 84% 33%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 160 25% 95%;
+  --secondary-foreground: 222 47% 12%;
+  --muted: 210 20% 96%;
+  --muted-foreground: 215 16% 42%;
+  --accent: 199 89% 48%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 15% 90%;
+  --input: 214 15% 90%;
+  --ring: 160 84% 33%;
+
+  --grad-1: #059669;
+  --grad-2: #10b981;
+  --grad-3: #14b8a6;
+  --grad-4: #0ea5e9;
+
+  --shadow-color: 217 60% 30%;
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
-  --background: 0 0% 5%;
-  --foreground: 60 9.1% 97.8%;
-  --card: 0 0% 8%;
-  --card-foreground: 60 9.1% 97.8%;
-  --popover: 0 0% 8%;
-  --popover-foreground: 60 9.1% 97.8%;
-  --primary: 35 80% 40%;
-  --primary-foreground: 60 9.1% 97.8%;
-  --secondary: 12 6.5% 15.1%;
-  --secondary-foreground: 60 9.1% 97.8%;
-  --muted: 12 6.5% 15.1%;
-  --muted-foreground: 24 5.4% 63.9%;
-  --accent: 35 80% 40%;
-  --accent-foreground: 60 9.1% 97.8%;
-  --destructive: 0 72.2% 50.6%;
-  --destructive-foreground: 60 9.1% 97.8%;
-  --border: 12 6.5% 18%;
-  --input: 12 6.5% 15.1%;
-  --ring: 35 80% 40%;
+  --background: 222 47% 5%;
+  --foreground: 210 40% 98%;
+  --card: 222 40% 8%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222 44% 7%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 158 76% 44%;
+  --primary-foreground: 222 47% 6%;
+  --secondary: 160 20% 13%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 220 18% 13%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 199 89% 55%;
+  --accent-foreground: 222 47% 6%;
+  --destructive: 0 70% 55%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 220 18% 16%;
+  --input: 220 18% 16%;
+  --ring: 158 76% 44%;
+
+  --grad-1: #10b981;
+  --grad-2: #2dd4bf;
+  --grad-3: #34d399;
+  --grad-4: #38bdf8;
+
+  --shadow-color: 217 90% 4%;
 }
 
 *, *::before, *::after {
@@ -78,45 +95,143 @@ body {
   color: hsl(var(--foreground));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-html { scroll-behavior: smooth; }
-
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: hsl(var(--background)); }
-::-webkit-scrollbar-thumb { background: #ba7517; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #d99030; }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.4);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.6); }
+
+::selection {
+  background: hsl(var(--primary) / 0.22);
+  color: hsl(var(--foreground));
+}
 
 .font-cinematic {
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
 }
 
-.section-add-btn { opacity: 0; transition: opacity 0.2s ease; }
+.font-editorial {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.text-gradient {
+  color: hsl(var(--primary));
+}
+
+.bg-gradient-brand {
+  background-color: hsl(var(--primary));
+}
+
+.bg-gradient-brand-soft {
+  background-color: hsl(var(--secondary));
+}
+
+.bg-mesh {
+  background-color: hsl(var(--background));
+}
+
+.border-gradient {
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--card));
+}
+
+.btn-gradient {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 8px 30px -10px hsl(var(--primary) / 0.4);
+}
+.btn-gradient:hover {
+  background-color: hsl(var(--primary) / 0.88);
+  box-shadow: 0 12px 36px -8px hsl(var(--primary) / 0.5);
+}
+
+.text-gradient-landing {
+  background-image: linear-gradient(100deg, var(--grad-1) 0%, var(--grad-2) 40%, var(--grad-3) 72%, var(--grad-4) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.bg-gradient-brand-landing {
+  background-image: linear-gradient(120deg, var(--grad-1) 0%, var(--grad-2) 45%, var(--grad-3) 75%, var(--grad-4) 100%);
+}
+
+.bg-gradient-brand-soft-landing {
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--grad-1) 16%, transparent), color-mix(in srgb, var(--grad-3) 12%, transparent) 70%, color-mix(in srgb, var(--grad-4) 8%, transparent));
+}
+
+.bg-mesh-landing {
+  background-image:
+    radial-gradient(ellipse 85% 65% at 12% 0%, color-mix(in srgb, var(--grad-1) 28%, transparent), transparent 72%),
+    radial-gradient(ellipse 80% 65% at 88% 8%, color-mix(in srgb, var(--grad-3) 24%, transparent), transparent 72%),
+    radial-gradient(ellipse 90% 75% at 50% 105%, color-mix(in srgb, var(--grad-4) 18%, transparent), transparent 78%),
+    radial-gradient(ellipse 80% 65% at 50% 45%, color-mix(in srgb, var(--grad-2) 12%, transparent), transparent 75%);
+}
+
+.btn-gradient-landing {
+  background-color: transparent !important;
+  background-image: linear-gradient(120deg, var(--grad-1) 0%, var(--grad-2) 45%, var(--grad-3) 75%, var(--grad-4) 100%) !important;
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  color: #fff !important;
+  box-shadow: 0 8px 30px -10px color-mix(in srgb, var(--grad-2) 55%, transparent);
+}
+.btn-gradient-landing:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 12px 36px -8px color-mix(in srgb, var(--grad-2) 65%, transparent);
+}
+
+.glass {
+  background: color-mix(in srgb, hsl(var(--card)) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid color-mix(in srgb, hsl(var(--border)) 70%, transparent);
+}
+
+.card-elevated {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.04),
+    0 10px 30px -12px hsl(var(--shadow-color) / 0.18);
+}
+.card-elevated:hover {
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.05),
+    0 24px 48px -16px hsl(var(--shadow-color) / 0.28);
+  border-color: hsl(var(--primary) / 0.35);
+}
+
+.section { padding-top: clamp(5rem, 11vw, 10rem); padding-bottom: clamp(5rem, 11vw, 10rem); }
+.section-lg { padding-top: clamp(6rem, 14vw, 13rem); padding-bottom: clamp(6rem, 14vw, 13rem); }
+
+.section-add-btn { opacity: 0; }
 .group:hover .section-add-btn { opacity: 1; }
 @media (max-width: 768px) { .section-add-btn { opacity: 1; } }
 
-/* ═══════════════════════════════════════════════════════════
-   VIDEO PLAYER
-   ═══════════════════════════════════════════════════════════
-
-   Two modes:
-
-   .vp-fill   → player fills 100% of the parent box.
-                Parent MUST have an explicit size (width + height).
-                Used in the lightbox where the container has aspect-* classes.
-
-   .vp-fluid  → standalone embed that self-sizes to 16:9.
-                No parent height needed — the wrapper creates its own height
-                via padding-top: 56.25% trick.
-
-   In both modes, every inner layer is 100% × 100% so video-js
-   fills the space reliably.
-   ═══════════════════════════════════════════════════════════ */
-
-/* ─── Shared base ─────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
 
 .video-player-wrapper {
   position: relative;
@@ -133,21 +248,16 @@ html { scroll-behavior: smooth; }
   height: 100% !important;
 }
 
-/* ─── fill mode: wrapper is 100% of parent ────────────────── */
-
 .vp-fill {
   width: 100%;
   height: 100%;
 }
 
-/* ─── fluid mode: wrapper creates 16:9 height itself ─────── */
-
 .vp-fluid {
   width: 100%;
-  padding-top: 56.25%; /* 16:9 */
+  padding-top: 56.25%;
 }
 
-/* Override video-js's own fluid padding — we handle it above */
 .video-player-wrapper .video-js.vjs-fluid,
 .video-player-wrapper .video-js.vjs-fill {
   padding-top: 0 !important;
@@ -155,51 +265,35 @@ html { scroll-behavior: smooth; }
   height: 100% !important;
 }
 
-/* ─── Brand accent ────────────────────────────────────────── */
-
-.video-js .vjs-play-progress     { background-color: #ba7517 !important; }
-.video-js .vjs-load-progress     { background: rgba(186,117,23,0.25) !important; }
-.video-js .vjs-volume-level      { background-color: #ba7517 !important; }
-.video-js .vjs-slider:focus      { box-shadow: 0 0 0 2px rgba(186,117,23,0.5) !important; }
+.video-js .vjs-play-progress     { background-color: hsl(var(--primary)) !important; }
+.video-js .vjs-load-progress     { background: hsl(var(--primary) / 0.22) !important; }
+.video-js .vjs-volume-level      { background-color: hsl(var(--primary)) !important; }
+.video-js .vjs-slider:focus      { box-shadow: 0 0 0 2px hsl(var(--primary) / 0.5) !important; }
 .video-js .vjs-load-progress div { background: rgba(255,255,255,0.12) !important; }
-
-/* ─── Big play button ─────────────────────────────────────── */
 
 .video-js .vjs-big-play-button {
   position: absolute !important;
   margin: 0 !important;
-
-  /*
-   * True visual center of the video frame (excluding the control bar).
-   * Control bar height = 3.2em ≈ 46px.
-   * Visual center of video area = (total_height - 46px) / 2
-   *                             = total_height/2 - 23px
-   * So: top: calc(50% - 23px) with transform: translateY(-50%)
-   * gives:  (50% - 23px) - half_button_height
-   * which equals the exact center of the video frame.
-   */
   top: calc(50% - 23px) !important;
   left: 50% !important;
   transform: translate(-50%, -50%) !important;
 
-  width: 52px !important;
-  height: 52px !important;
-  line-height: 52px !important;
+  width: 56px !important;
+  height: 56px !important;
+  line-height: 56px !important;
   border-radius: 50% !important;
 
-  background-color: rgba(186,117,23,0.85) !important;
+  background-color: hsl(var(--primary) / 0.92) !important;
   border: 2px solid rgba(255,255,255,0.55) !important;
   backdrop-filter: blur(4px) !important;
-  transition: background-color 0.2s ease, transform 0.2s ease !important;
 }
 
 .video-js:hover .vjs-big-play-button,
 .video-js .vjs-big-play-button:focus {
-  background-color: rgba(186,117,23,1) !important;
   transform: translate(-50%, -50%) scale(1.08) !important;
+  box-shadow: 0 8px 24px -6px hsl(var(--primary) / 0.6) !important;
 }
 
-/* Smaller on narrow players */
 .video-js.vjs-layout-tiny .vjs-big-play-button,
 .video-js.vjs-layout-x-small .vjs-big-play-button,
 .video-js.vjs-layout-small .vjs-big-play-button {
@@ -208,7 +302,6 @@ html { scroll-behavior: smooth; }
   line-height: 40px !important;
 }
 
-/* Play icon — dead center inside button */
 .video-js .vjs-big-play-button .vjs-icon-placeholder::before {
   position: absolute !important;
   top: 50% !important;
@@ -224,8 +317,6 @@ html { scroll-behavior: smooth; }
   font-size: 16px !important;
 }
 
-/* ─── Control bar ─────────────────────────────────────────── */
-
 .video-js .vjs-control-bar {
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -238,10 +329,7 @@ html { scroll-behavior: smooth; }
     rgba(0,0,0,0.4) 70%,
     transparent 100%
   ) !important;
-  transition: opacity 0.25s ease !important;
 }
-
-/* ─── Progress control ────────────────────────────────────── */
 
 .video-js .vjs-progress-control {
   flex: 1 1 auto !important;
@@ -265,8 +353,6 @@ html { scroll-behavior: smooth; }
   flex: 1 !important;
 }
 
-/* ─── Time displays ───────────────────────────────────────── */
-
 .video-js .vjs-current-time,
 .video-js .vjs-duration,
 .video-js .vjs-time-divider {
@@ -284,8 +370,6 @@ html { scroll-behavior: smooth; }
   font-size: 1em !important;
 }
 
-/* ─── Hide non-essentials on tiny widths ──────────────────── */
-
 .video-js.vjs-layout-tiny .vjs-playback-rate,
 .video-js.vjs-layout-x-small .vjs-playback-rate,
 .video-js.vjs-layout-tiny .vjs-picture-in-picture-control,
@@ -293,21 +377,16 @@ html { scroll-behavior: smooth; }
   display: none !important;
 }
 
-/* ─── Volume panel ────────────────────────────────────────── */
-
 .video-js.vjs-layout-tiny .vjs-volume-panel,
 .video-js.vjs-layout-x-small .vjs-volume-panel,
 .video-js.vjs-layout-small .vjs-volume-panel {
   width: 3em !important;
 }
 
-/* ─── Seek bar ────────────────────────────────────────────── */
-
 .video-js .vjs-progress-holder {
   height: 4px !important;
   border-radius: 2px !important;
   background: rgba(255,255,255,0.25) !important;
-  transition: height 0.15s ease !important;
 }
 
 .video-js .vjs-progress-control:hover .vjs-progress-holder,
@@ -322,11 +401,9 @@ html { scroll-behavior: smooth; }
   line-height: 1 !important;
 }
 
-/* ─── Focus styles ────────────────────────────────────────── */
-
 .video-js *:focus { outline: none !important; }
 .video-js .vjs-control:focus-visible {
-  outline: 2px solid rgba(186,117,23,0.7) !important;
+  outline: 2px solid hsl(var(--primary) / 0.7) !important;
   outline-offset: 2px !important;
   border-radius: 4px !important;
 }

@@ -1,164 +1,223 @@
+// components/layout/navbar.tsx
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import { Moon, Sun, Menu, X, Upload } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
-import Image from "next/image";
-
+import { Menu, X, Moon, Sun, ArrowRight, Home, Clapperboard, User, Mail, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { href: "/about", label: "About" },
-  { href: "/works", label: "Works" },
-  { href: "/contact", label: "Contact" },
+const links = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/works", label: "Works", icon: Clapperboard },
+  { href: "/about", label: "About", icon: User },
+  { href: "/contact", label: "Contact", icon: Mail },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { theme, setTheme } = useTheme();
-
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [isEditMode, setIsEditMode] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const lastY = useRef(0);
+
+  const isEditMode = searchParams.get("edit") === "true";
 
   useEffect(() => {
     setMounted(true);
-
-    const params = new URLSearchParams(window.location.search);
-    setIsEditMode(params.get("edit") === "true");
-
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      setHidden(y > lastY.current && y > 160);
+      lastY.current = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
+
   return (
-    <header
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        scrolled
-          ? "bg-background/95 backdrop-blur-md border-b border-border shadow-sm"
-          : "bg-transparent"
-      )}
-    >
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="group flex items-center gap-3">
-            <div className="relative w-10 h-10">
-              <Image
-                src="/fav.png"
-                alt="MAVX Studio Logo"
-                fill
-                priority
-                className="object-contain"
-              />
-            </div>
-            <div className="flex flex-col leading-none">
-              <span className="text-lg sm:text-xl font-black tracking-[0.25em] uppercase text-[#dda90d] transition-colors duration-300 group-hover:text-[#BA7517]">
-                MAVX
-              </span>
-              <span className="mt-1 text-[9px] sm:text-[10px] font-medium tracking-[0.4em] uppercase text-muted-foreground transition-colors duration-300 group-hover:text-foreground">
-                STUDIO
-              </span>
-            </div>
+    <>
+      <header
+        className={cn(
+          "fixed top-0 inset-x-0 z-50 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          hidden && !mobileOpen ? "-translate-y-[calc(100%+1rem)]" : "translate-y-0",
+          scrolled ? "py-3" : "py-5"
+        )}
+      >
+        <div
+          className={cn(
+            "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between rounded-full transition-all duration-500",
+            scrolled
+              ? "glass shadow-lg shadow-black/5 px-3 py-2"
+              : "px-2 py-2 border border-transparent"
+          )}
+        >
+          <Link href="/" className="flex items-center gap-2 shrink-0 group">
+            <span className="relative w-2 h-2 rounded-full bg-gradient-brand shrink-0">
+              <span className="absolute inset-0 rounded-full bg-gradient-brand animate-ping opacity-40 group-hover:opacity-70" />
+            </span>
+            <span className="font-cinematic text-xl sm:text-2xl text-foreground tracking-tight">MAVX</span>
+            <span className="hidden sm:inline text-[0.65rem] font-medium tracking-[0.3em] uppercase text-muted-foreground">
+              Studio
+            </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "text-xs font-medium tracking-[0.14em] uppercase transition-colors duration-300 hover:text-[#BA7517]",
-                  pathname === link.href ? "text-[#BA7517]" : "text-muted-foreground"
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1 p-1 rounded-full">
+            {links.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-300",
+                    active
+                      ? "text-white"
+                      : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]"
+                  )}
+                >
+                  {active && (
+                    <span className="absolute inset-0 rounded-full bg-gradient-brand shadow-[0_4px_16px_-4px] shadow-primary/50 -z-10" aria-hidden />
+                  )}
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-          {/* Right Side */}
           <div className="flex items-center gap-2">
             {isEditMode && (
-              <Link href="/upload">
-                <Button
-                  variant="gold"
-                  size="sm"
-                  className="hidden md:flex items-center gap-1.5 text-xs tracking-wider uppercase font-semibold h-8 px-4"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  Upload
-                </Button>
+              <Link
+                href="/upload"
+                aria-label="Upload"
+                title="Upload"
+                className="flex w-9 h-9 items-center justify-center rounded-full border border-border hover:border-transparent hover:bg-gradient-brand-soft hover:text-primary active:scale-90 transition-all duration-300"
+              >
+                <Upload className="w-4 h-4" />
               </Link>
             )}
 
-            {/* Theme Toggle */}
             {mounted && (
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 aria-label="Toggle theme"
+                className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full border border-border hover:border-transparent hover:bg-gradient-brand-soft active:scale-90 transition-all duration-300"
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
             )}
 
-            {/* Mobile Menu Button */}
+            <Link href="/contact" className="hidden sm:block">
+              <Button className="btn-gradient border-0 h-9 px-5 rounded-full text-xs font-semibold group">
+                Book Now <ArrowRight className="w-3.5 h-3.5 ml-1.5 group-hover:translate-x-0.5 transition-transform" />
+              </Button>
+            </Link>
+
             <button
-              className="md:hidden w-9 h-9 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-              onClick={() => setMobileOpen(!mobileOpen)}
+              onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+              className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-full border border-border active:scale-90 transition-all duration-300"
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <Menu className={cn("w-4 h-4 absolute transition-all duration-300", mobileOpen ? "opacity-0 rotate-45 scale-75" : "opacity-100 rotate-0 scale-100")} />
+              <X className={cn("w-4 h-4 absolute transition-all duration-300", mobileOpen ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-45 scale-75")} />
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Menu */}
-        {mobileOpen && (
-          <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-md">
-            <div className="py-4 space-y-1">
-              {navLinks.map((link) => (
+      {/* Mobile overlay + panel */}
+      <div
+        className={cn(
+          "md:hidden fixed inset-0 z-40 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          mobileOpen ? "pointer-events-auto" : "pointer-events-none"
+        )}
+      >
+        <div
+          onClick={() => setMobileOpen(false)}
+          className={cn(
+            "absolute inset-0 bg-background/70 backdrop-blur-sm transition-opacity duration-500",
+            mobileOpen ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <div
+          className={cn(
+            "absolute top-[4.5rem] inset-x-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            mobileOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-3"
+          )}
+        >
+          <div className="glass rounded-3xl p-3 shadow-xl shadow-black/10 flex flex-col gap-1">
+            {links.map(({ href, label, icon: Icon }) => {
+              const active = isActive(href);
+              return (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
+                  key={href}
+                  href={href}
                   className={cn(
-                    "block px-4 py-3 text-sm font-medium tracking-[0.14em] uppercase transition-colors",
-                    pathname === link.href
-                      ? "text-[#BA7517]"
-                      : "text-muted-foreground hover:text-foreground"
+                    "flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-medium transition-colors duration-300",
+                    active ? "bg-gradient-brand text-white" : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]"
                   )}
                 >
-                  {link.label}
+                  <Icon className="w-4 h-4" />
+                  {label}
                 </Link>
-              ))}
+              );
+            })}
 
-              {isEditMode && (
-                <div className="px-4 pt-3">
-                  <Link href="/upload" onClick={() => setMobileOpen(false)}>
-                    <Button
-                      variant="gold"
-                      size="sm"
-                      className="w-full flex items-center gap-2 text-xs tracking-wider uppercase font-semibold"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      Upload
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </div>
+            {isEditMode && (
+              <Link
+                href="/upload"
+                className="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04] transition-colors duration-300"
+              >
+                <Upload className="w-4 h-4" />
+                Upload
+              </Link>
+            )}
+
+            <div className="h-px bg-border my-1.5" />
+
+            {mounted && (
+              <button
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04] transition-colors duration-300"
+              >
+                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {theme === "dark" ? "Light mode" : "Dark mode"}
+              </button>
+            )}
+
+            <Link href="/contact" className="mt-1">
+              <Button className="btn-gradient border-0 w-full h-11 rounded-2xl text-sm font-semibold group">
+                Book Now <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-0.5 transition-transform" />
+              </Button>
+            </Link>
           </div>
-        )}
-      </nav>
-    </header>
+        </div>
+      </div>
+    </>
   );
 }

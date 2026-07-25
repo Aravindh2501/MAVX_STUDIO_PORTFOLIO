@@ -1,3 +1,4 @@
+// app/project/[slug]/page.tsx
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -49,7 +50,7 @@ export default async function ProjectDetailPage({ params }: Props) {
   return (
     <Suspense fallback={
       <div className="min-h-screen pt-16 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#BA7517]/30 border-t-[#BA7517] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-primary/25 border-t-primary rounded-full animate-spin" />
       </div>
     }>
       <ProjectDetailClient slug={slug} />
