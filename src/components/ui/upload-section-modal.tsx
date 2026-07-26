@@ -166,13 +166,13 @@ export function UploadSectionModal({
       <DialogContent className="sm:max-w-lg border-border bg-card">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider">
-            <Upload className="w-4 h-4 text-[#BA7517]" />
+            <Upload className="w-4 h-4 text-primary" />
             Upload {config.label}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             Adding to &ldquo;{projectTitle}&rdquo;
             {isVideo && (
-              <span className="ml-1 inline-flex items-center gap-1 text-[#BA7517]">
+              <span className="ml-1 inline-flex items-center gap-1 text-primary">
                 <Zap className="w-3 h-3" /> Auto-compresses videos over 50MB
               </span>
             )}
@@ -184,7 +184,7 @@ export function UploadSectionModal({
           <div
             className={cn(
               "border-2 border-dashed rounded-lg transition-colors",
-              dragOver ? "border-[#BA7517] bg-[#BA7517]/5" : "border-border hover:border-[#BA7517]/50",
+              dragOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
               items.length > 0 ? "p-3" : "p-8 cursor-pointer"
             )}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -214,7 +214,7 @@ export function UploadSectionModal({
                       key={i}
                       className={cn(
                         "relative aspect-square rounded overflow-hidden bg-muted flex flex-col items-center justify-center",
-                        isActive && "ring-2 ring-[#BA7517]",
+                        isActive && "ring-2 ring-primary",
                         isDone && "opacity-60"
                       )}
                     >
@@ -222,7 +222,7 @@ export function UploadSectionModal({
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img src={it.preview} alt="" className="absolute inset-0 w-full h-full object-cover" />
                       ) : (
-                        <Film className="w-5 h-5 text-[#BA7517] shrink-0" />
+                        <Film className="w-5 h-5 text-primary shrink-0" />
                       )}
 
                       {/* Overlay for status */}
@@ -233,9 +233,9 @@ export function UploadSectionModal({
                         <p className="text-[8px] text-white/90 leading-tight truncate w-full px-0.5">{it.file.name}</p>
                         <p className={cn(
                           "text-[8px] font-medium leading-tight mt-0.5",
-                          it.status.stage === "compressing" ? "text-[#BA7517]" :
-                          it.status.stage === "uploading"   ? "text-blue-400" :
-                          isDone                            ? "text-green-400" :
+                          it.status.stage === "compressing" ? "text-primary" :
+                          it.status.stage === "uploading"   ? "text-accent" :
+                          isDone                            ? "text-primary" :
                           "text-white/70"
                         )}>
                           {tileLabel(it)}
@@ -245,7 +245,7 @@ export function UploadSectionModal({
                         {it.status.stage === "compressing" && (
                           <div className="w-full bg-white/20 rounded-full h-1 mt-1">
                             <div
-                              className="bg-[#BA7517] h-1 rounded-full transition-all"
+                              className="bg-primary h-1 rounded-full transition-all"
                               style={{ width: `${it.status.progress}%` }}
                             />
                           </div>
@@ -268,7 +268,7 @@ export function UploadSectionModal({
                 {!running && (
                   <button
                     onClick={() => document.getElementById("file-input")?.click()}
-                    className="aspect-square rounded border-2 border-dashed border-border hover:border-[#BA7517]/50 flex flex-col items-center justify-center gap-1 transition-colors"
+                    className="aspect-square rounded border-2 border-dashed border-border hover:border-primary/50 flex flex-col items-center justify-center gap-1 transition-colors"
                   >
                     <Plus className="w-5 h-5 text-muted-foreground" />
                     <span className="text-[9px] text-muted-foreground">Add more</span>
@@ -324,7 +324,7 @@ export function UploadSectionModal({
             <Button
               onClick={handleUpload}
               disabled={!items.length || running}
-              className="flex-1 bg-[#BA7517] hover:bg-[#D99030] text-white"
+              className="flex-1 btn-gradient border-0"
             >
               {running ? (
                 <span className="flex items-center gap-2">

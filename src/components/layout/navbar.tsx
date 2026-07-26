@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Menu, X, Moon, Sun, ArrowRight, Home, Clapperboard, User, Mail, Upload } from "lucide-react";
@@ -69,18 +70,24 @@ export function Navbar() {
       >
         <div
           className={cn(
-            "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between rounded-full transition-all duration-500",
+            "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between rounded-full transition-all duration-500 border-0",
             scrolled
-              ? "glass shadow-lg shadow-black/5 px-3 py-2"
-              : "px-2 py-2 border border-transparent"
+              ? "bg-background/70 backdrop-blur-xl backdrop-saturate-150 shadow-lg shadow-black/5 px-3 py-2"
+              : "px-2 py-2"
           )}
         >
-          <Link href="/" className="flex items-center gap-2 shrink-0 group">
-            <span className="relative w-2 h-2 rounded-full bg-gradient-brand shrink-0">
-              <span className="absolute inset-0 rounded-full bg-gradient-brand animate-ping opacity-40 group-hover:opacity-70" />
+          <Link href="/" className="flex items-center gap-3 shrink-0 group">
+            <span className="relative w-11 h-11 sm:w-12 sm:h-12 shrink-0">
+              <Image
+                src="/logo.png"
+                alt="MAVX Studio"
+                fill
+                className="object-contain"
+                priority
+              />
             </span>
-            <span className="font-cinematic text-xl sm:text-2xl text-foreground tracking-tight">MAVX</span>
-            <span className="hidden sm:inline text-[0.65rem] font-medium tracking-[0.3em] uppercase text-muted-foreground">
+            <span className="font-cinematic font-bold text-2xl sm:text-3xl text-foreground tracking-tight">MAVX</span>
+            <span className="hidden sm:inline text-xs font-bold tracking-[0.3em] uppercase text-foreground/80">
               Studio
             </span>
           </Link>
@@ -115,7 +122,7 @@ export function Navbar() {
                 href="/upload"
                 aria-label="Upload"
                 title="Upload"
-                className="flex w-9 h-9 items-center justify-center rounded-full border border-border hover:border-transparent hover:bg-gradient-brand-soft hover:text-primary active:scale-90 transition-all duration-300"
+                className="flex w-9 h-9 items-center justify-center rounded-full bg-foreground/[0.04] hover:bg-gradient-brand-soft hover:text-primary active:scale-90 transition-all duration-300"
               >
                 <Upload className="w-4 h-4" />
               </Link>
@@ -125,7 +132,7 @@ export function Navbar() {
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                 aria-label="Toggle theme"
-                className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full border border-border hover:border-transparent hover:bg-gradient-brand-soft active:scale-90 transition-all duration-300"
+                className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full bg-foreground/[0.04] hover:bg-gradient-brand-soft active:scale-90 transition-all duration-300"
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
@@ -141,7 +148,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
-              className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-full border border-border active:scale-90 transition-all duration-300"
+              className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-full bg-foreground/[0.04] active:scale-90 transition-all duration-300"
             >
               <Menu className={cn("w-4 h-4 absolute transition-all duration-300", mobileOpen ? "opacity-0 rotate-45 scale-75" : "opacity-100 rotate-0 scale-100")} />
               <X className={cn("w-4 h-4 absolute transition-all duration-300", mobileOpen ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-45 scale-75")} />
@@ -170,7 +177,7 @@ export function Navbar() {
             mobileOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-3"
           )}
         >
-          <div className="glass rounded-3xl p-3 shadow-xl shadow-black/10 flex flex-col gap-1">
+          <div className="bg-background/80 backdrop-blur-xl backdrop-saturate-150 rounded-3xl p-3 shadow-xl shadow-black/10 flex flex-col gap-1">
             {links.map(({ href, label, icon: Icon }) => {
               const active = isActive(href);
               return (

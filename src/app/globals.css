@@ -33,24 +33,24 @@
   --card-foreground: 222 47% 9%;
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 9%;
-  --primary: 160 84% 33%;
+  --primary: 160 38% 36%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 160 25% 95%;
+  --secondary: 160 15% 95%;
   --secondary-foreground: 222 47% 12%;
   --muted: 210 20% 96%;
   --muted-foreground: 215 16% 42%;
-  --accent: 199 89% 48%;
+  --accent: 199 42% 46%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
   --border: 214 15% 90%;
   --input: 214 15% 90%;
-  --ring: 160 84% 33%;
+  --ring: 160 38% 36%;
 
-  --grad-1: #059669;
-  --grad-2: #10b981;
-  --grad-3: #14b8a6;
-  --grad-4: #0ea5e9;
+  --grad-1: #2f8567;
+  --grad-2: #3ca083;
+  --grad-3: #3d9bab;
+  --grad-4: #3c7fbb;
 
   --shadow-color: 217 60% 30%;
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
@@ -63,24 +63,24 @@
   --card-foreground: 210 40% 98%;
   --popover: 222 44% 7%;
   --popover-foreground: 210 40% 98%;
-  --primary: 158 76% 44%;
+  --primary: 158 40% 42%;
   --primary-foreground: 222 47% 6%;
-  --secondary: 160 20% 13%;
+  --secondary: 160 14% 13%;
   --secondary-foreground: 210 40% 98%;
   --muted: 220 18% 13%;
   --muted-foreground: 215 20% 65%;
-  --accent: 199 89% 55%;
+  --accent: 199 42% 50%;
   --accent-foreground: 222 47% 6%;
   --destructive: 0 70% 55%;
   --destructive-foreground: 210 40% 98%;
   --border: 220 18% 16%;
   --input: 220 18% 16%;
-  --ring: 158 76% 44%;
+  --ring: 158 40% 42%;
 
-  --grad-1: #10b981;
-  --grad-2: #2dd4bf;
-  --grad-3: #34d399;
-  --grad-4: #38bdf8;
+  --grad-1: #3aa683;
+  --grad-2: #4dbf9c;
+  --grad-3: #45b0b8;
+  --grad-4: #4794d6;
 
   --shadow-color: 217 90% 4%;
 }
@@ -154,13 +154,17 @@ body {
 }
 
 .btn-gradient {
-  background-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  box-shadow: 0 8px 30px -10px hsl(var(--primary) / 0.4);
+  background-color: transparent !important;
+  background-image: linear-gradient(120deg, var(--grad-1) 0%, var(--grad-2) 45%, var(--grad-3) 75%, var(--grad-4) 100%) !important;
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  color: #fff !important;
+  box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--grad-2) 40%, transparent);
+  transition: background-position 0.5s var(--ease-apple), box-shadow 0.3s ease;
 }
 .btn-gradient:hover {
-  background-color: hsl(var(--primary) / 0.88);
-  box-shadow: 0 12px 36px -8px hsl(var(--primary) / 0.5);
+  background-position: 100% 50%;
+  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--grad-2) 48%, transparent);
 }
 
 .text-gradient-landing {
@@ -175,15 +179,15 @@ body {
 }
 
 .bg-gradient-brand-soft-landing {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--grad-1) 16%, transparent), color-mix(in srgb, var(--grad-3) 12%, transparent) 70%, color-mix(in srgb, var(--grad-4) 8%, transparent));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--grad-1) 10%, transparent), color-mix(in srgb, var(--grad-3) 8%, transparent) 70%, color-mix(in srgb, var(--grad-4) 6%, transparent));
 }
 
 .bg-mesh-landing {
   background-image:
-    radial-gradient(ellipse 85% 65% at 12% 0%, color-mix(in srgb, var(--grad-1) 28%, transparent), transparent 72%),
-    radial-gradient(ellipse 80% 65% at 88% 8%, color-mix(in srgb, var(--grad-3) 24%, transparent), transparent 72%),
-    radial-gradient(ellipse 90% 75% at 50% 105%, color-mix(in srgb, var(--grad-4) 18%, transparent), transparent 78%),
-    radial-gradient(ellipse 80% 65% at 50% 45%, color-mix(in srgb, var(--grad-2) 12%, transparent), transparent 75%);
+    radial-gradient(ellipse 85% 65% at 12% 0%, color-mix(in srgb, var(--grad-1) 16%, transparent), transparent 72%),
+    radial-gradient(ellipse 80% 65% at 88% 8%, color-mix(in srgb, var(--grad-3) 14%, transparent), transparent 72%),
+    radial-gradient(ellipse 90% 75% at 50% 105%, color-mix(in srgb, var(--grad-4) 10%, transparent), transparent 78%),
+    radial-gradient(ellipse 80% 65% at 50% 45%, color-mix(in srgb, var(--grad-2) 7%, transparent), transparent 75%);
 }
 
 .btn-gradient-landing {
@@ -192,11 +196,11 @@ body {
   background-size: 160% 160%;
   background-position: 0% 50%;
   color: #fff !important;
-  box-shadow: 0 8px 30px -10px color-mix(in srgb, var(--grad-2) 55%, transparent);
+  box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--grad-2) 40%, transparent);
 }
 .btn-gradient-landing:hover {
   background-position: 100% 50%;
-  box-shadow: 0 12px 36px -8px color-mix(in srgb, var(--grad-2) 65%, transparent);
+  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--grad-2) 48%, transparent);
 }
 
 .glass {

@@ -59,10 +59,10 @@ export default async function HomePage() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-32 pb-24 w-full">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 mb-10 px-4 py-2 rounded-full glass">
+            {/* <div className="inline-flex items-center gap-2 mb-10 px-4 py-2 rounded-full glass">
               <span className="w-1.5 h-1.5 rounded-full bg-gradient-brand-landing" />
               <span className="eyebrow !text-foreground/70">Booking 2026 Weddings</span>
-            </div>
+            </div> */}
 
             <h1 className="font-cinematic text-6xl sm:text-7xl lg:text-8xl xl:text-9xl text-foreground mb-9">
               Cinematic

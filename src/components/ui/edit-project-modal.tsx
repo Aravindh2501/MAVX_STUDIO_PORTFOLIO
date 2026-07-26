@@ -161,7 +161,7 @@ export function EditProjectModal({ open, onClose, project, onSave }: EditProject
           <Button
             onClick={handleSave}
             disabled={loading}
-            className="flex-1 bg-[#BA7517] hover:bg-[#D99030] text-white"
+            className="flex-1 btn-gradient border-0"
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Saving...</> : "Save Changes"}
           </Button>

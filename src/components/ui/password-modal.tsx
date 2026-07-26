@@ -77,14 +77,14 @@ export function PasswordModal({
           <div className="flex items-center gap-3 mb-1">
             <div className={cn(
               "w-10 h-10 rounded-full flex items-center justify-center",
-              variant === "destructive" ? "bg-destructive/10" : "bg-[#BA7517]/10"
+              variant === "destructive" ? "bg-destructive/10" : "bg-primary/10"
             )}>
               {success ? (
-                <CheckCircle2 className="w-5 h-5 text-[#BA7517]" />
+                <CheckCircle2 className="w-5 h-5 text-primary" />
               ) : variant === "destructive" ? (
                 <ShieldAlert className="w-5 h-5 text-destructive" />
               ) : (
-                <Lock className="w-5 h-5 text-[#BA7517]" />
+                <Lock className="w-5 h-5 text-primary" />
               )}
             </div>
             <DialogTitle className="text-base font-semibold">
@@ -142,7 +142,7 @@ export function PasswordModal({
                   "flex-1",
                   variant === "destructive"
                     ? "bg-destructive hover:bg-destructive/90 text-white"
-                    : "bg-[#BA7517] hover:bg-[#D99030] text-white"
+                    : "btn-gradient border-0"
                 )}
               >
                 {loading ? (

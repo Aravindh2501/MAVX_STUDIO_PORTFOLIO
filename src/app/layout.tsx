@@ -23,21 +23,23 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "MAVX Studio — Cinematic Wedding & Portrait Photography, Chennai",
+  title: "MAVX Studio | Cinematic Wedding Films & Portrait Photography in Chennai",
   description:
-    "MAVX Studio by Aravindh — cinematic wedding films, portraits, brand stories and documentaries. Based in Chennai, available worldwide. Book your date.",
+    "MAVX Studio is Aravindh's cinematic photography and filmmaking practice based in Chennai. We shoot wedding films, portraits, brand stories and documentaries with a story first approach. Get in touch to check availability for your date.",
   keywords: [
-    "MAVX Studio",
-    "wedding photography Chennai",
-    "cinematic wedding film",
-    "portrait photographer",
-    "Aravindh photography",
-    "book a photographer",
+    "wedding photographer Chennai",
+    "cinematic wedding films",
+    "candid wedding photography Chennai",
+    "best wedding videographer Chennai",
+    "portrait photographer near me",
+    "brand film production Chennai",
+    "documentary filmmaker Chennai",
+    "Aravindh MAVX Studio",
   ],
   icons: {
-    icon: "/fav.png",
-    shortcut: "/fav.png",
-    apple: "/fav.png",
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
   },
 };
 
@@ -49,10 +51,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${GeistSans.variable} ${bricolage.variable} ${instrumentSerif.variable}`}
     >
       <body className="relative min-h-screen font-sans antialiased" suppressHydrationWarning>
-        {/* Site-wide gradient wash, sized to the full page (not the viewport) so it's one
-           continuous image behind all the content — a `fixed` background would repeat the
-           same rings at the same screen height on every scroll position, which is what was
-           reading as hard seams between sections. */}
         <div className="absolute inset-0 -z-10 bg-background">
           <div className="absolute inset-0 bg-mesh" />
         </div>

@@ -1,5 +1,6 @@
 // components/layout/footer.tsx
 import Link from "next/link";
+import Image from "next/image";
 import { AtSign, Mail, Phone } from "lucide-react";
 
 const links = [
@@ -16,7 +17,15 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 sm:py-20">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
           <div className="lg:col-span-2">
-            <span className="font-cinematic text-2xl text-foreground">MAVX Studio</span>
+            <div className="flex items-center gap-3">
+              <span className="relative w-11 h-11 shrink-0">
+                <Image src="/logo.png" alt="MAVX Studio" fill className="object-contain" />
+              </span>
+              <span className="font-cinematic font-bold text-3xl text-foreground tracking-tight">MAVX</span>
+              <span className="text-xs font-bold tracking-[0.3em] uppercase text-foreground/80">
+                Studio
+              </span>
+            </div>
             <p className="text-muted-foreground text-sm mt-4 max-w-sm leading-relaxed">
               Cinematic wedding films, portraits and brand stories by Aravindh.
               Based in Chennai, telling stories everywhere.
